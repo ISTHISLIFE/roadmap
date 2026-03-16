@@ -11,32 +11,10 @@ export const SubjectNode = memo(({ id, data }: { id: string; data: SubjectNodeDa
 
   const handleDrilldown = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Check if this node already has a nested roadmap associated with its ID
-    let targetRoadmapId = id; 
     
-    // If not, we create one and map it implicitly.
-    // In our model, we use the Node ID as the nested Roadmap ID for simplicity
-    if (!roadmaps[targetRoadmapId]) {
-      createRoadmap(data.label || 'New Subject', activeRoadmapId);
-      // Wait a tick for store to update, or conceptually the createRoadmap returns ID 
-      // but here we override creating with explicit ID or rely on uuid. 
-      // Actually, let's fix this logic:
-      // The requirement says: "When the user clicks a subject node, the app should zoom into a new roadmap nested inside that node."
-    } else {
-       // Ensure title stays synced
-       useRoadmapStore.getState().updateRoadmapTitle(targetRoadmapId, data.label);
-    }
-    
-    // For now, let's use the node ID as the Roadmap ID
     if (!roadmaps[id]) {
-      const state = useRoadmapStore.getState();
-      state.roadmaps[id] = {
-        id,
-        parentId: activeRoadmapId,
-        title: data.label || 'New Subject',
-        nodes: [],
-        edges: []
-      };
+      // Create the nested roadmap in the store & Supabase
+      createRoadmap(data.label || 'New Subject', activeRoadmapId, id);
     } else {
       useRoadmapStore.getState().updateRoadmapTitle(id, data.label);
     }

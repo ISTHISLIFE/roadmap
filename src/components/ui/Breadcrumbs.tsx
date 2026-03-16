@@ -26,7 +26,7 @@ export function Breadcrumbs() {
   return (
     <div className="absolute top-4 left-4 z-50 flex items-center gap-2 bg-[var(--color-surface)]/80 backdrop-blur-md px-4 py-2 rounded-full border border-[var(--color-surface-border)] shadow-lg">
       <button 
-        onClick={() => setActiveRoadmap('root')}
+        onClick={() => setActiveRoadmap(breadcrumbs[0].id)}
         className="text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors"
       >
         <Home size={16} />

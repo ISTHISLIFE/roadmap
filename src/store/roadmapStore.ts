@@ -12,7 +12,7 @@ interface RoadmapState {
   // Actions
   fetchRoadmaps: () => Promise<void>;
   setActiveRoadmap: (id: string) => void;
-  createRoadmap: (title: string, parentId?: string | null) => Promise<string>;
+  createRoadmap: (title: string, parentId?: string | null, forceId?: string) => Promise<string>;
   updateRoadmapTitle: (id: string, title: string) => Promise<void>;
   updateRoadmapTarget: (id: string, target: number) => Promise<void>;
   deleteRoadmap: (id: string) => Promise<void>;
@@ -99,18 +99,28 @@ export const useRoadmapStore = create<RoadmapState>()((set, get) => ({
         });
       }
 
-      set({ roadmaps: roadmapsMap, isLoaded: true });
+      const savedActiveId = typeof window !== 'undefined' ? localStorage.getItem('ROADMAP_ACTIVE_ID') : null;
+      let finalActiveId = ROOT_ROADMAP_ID;
+      if (savedActiveId && roadmapsMap[savedActiveId]) {
+         finalActiveId = savedActiveId;
+      }
+
+      set({ roadmaps: roadmapsMap, isLoaded: true, activeRoadmapId: finalActiveId });
     }
   },
 
-  setActiveRoadmap: (id) => set({ activeRoadmapId: id }),
+  setActiveRoadmap: (id) => {
+    if (typeof window !== 'undefined') localStorage.setItem('ROADMAP_ACTIVE_ID', id);
+    set({ activeRoadmapId: id });
+  },
 
-  createRoadmap: async (title, parentId = null) => {
-    const id = uuidv4();
+  createRoadmap: async (title, parentId = null, forceId) => {
+    const id = forceId || uuidv4();
     const newRoadmap: Roadmap = {
       id,
       parentId,
       title,
+      dailyTarget: 0,
       nodes: [],
       edges: [],
     };
@@ -118,11 +128,11 @@ export const useRoadmapStore = create<RoadmapState>()((set, get) => ({
       roadmaps: { ...state.roadmaps, [id]: newRoadmap },
     }));
     
-    // Check if the root needs to be saved too, but root never triggers this.
     await supabase.from('roadmaps').insert({
       id,
       parent_id: parentId,
-      title
+      title,
+      daily_target: 0
     });
     
     return id;
