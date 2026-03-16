@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0a0a0b;
+  --color-surface: #141415;
+  --color-surface-hover: #1f1f22;
+  --color-surface-border: #27272a;
+  
+  --color-primary: #8b5cf6; /* Violet 500 */
+  --color-primary-hover: #7c3aed; /* Violet 600 */
+  
+  --color-text-main: #f4f4f5; /* Zinc 100 */
+  --color-text-muted: #a1a1aa; /* Zinc 400 */
+  
+  --color-success: #10b981; /* Emerald 500 */
+  --color-danger: #ef4444; /* Red 500 */
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-main);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Custom Scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* React Flow overrrides for dark theme */
+.react-flow__pane {
+  background-color: var(--color-background);
+}
+.react-flow__controls-button {
+  background-color: var(--color-surface) !important;
+  border-bottom: 1px solid var(--color-surface-border) !important;
+  fill: var(--color-text-main) !important;
+}
+.react-flow__controls-button:hover {
+  background-color: var(--color-surface-hover) !important;
+}
+.react-flow__minimap-mask {
+  fill: rgba(10, 10, 11, 0.8) !important;
+}
+.react-flow__minimap-node {
+  fill: var(--color-surface-border) !important;
+}
+
+/* Smooth internal node animations */
+.react-flow__node {
+  transition: transform 0.2s ease-out, box-shadow 0.2s, opacity 0.2s;
+}
